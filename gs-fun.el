@@ -207,7 +207,7 @@ Also omits any active perspectives of the same name.
 REPOS should be a list of rrepo installation records."
   (persp-topics-inactive-or-all (mapcar #'car repos) nil))
 
-(defun gs-fun-repo-select-and-go ()
+(defun gs-fun-rrepo-select-and-go ()
   "Give a grid select of Rrepo installs that do not have topics.
 When chosen, create a new perspective using a Quick topic.
 Uses the name and directory of the install so only a template
