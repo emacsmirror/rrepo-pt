@@ -212,6 +212,7 @@ REPOS should be a list of rrepo installation records."
 When chosen, create a new perspective using a Quick topic.
 Uses the name and directory of the install so only a template
 choice is needed."
+  (interactive)
   (let* ((repos
           (gs-fun-installed-rrepos-sans-topics))
          (repo-names (gs-fun-repo-names repos))
