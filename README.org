@@ -1,203 +1,97 @@
 
-* Gs-Fun - Fun with Grid-Select.
+* Rrepo-Pt - Rrepo with persp-topics.
 
-Having fun with useful and creative functions using =Grid-select=.
-
-This is a small set of functions using [[https://codeberg.org/ZeniesQis/grid-select.git][Grid-select]] to create and switch
-buffers, Popper buffers,  splitting windows,... It keeps changing and
-functions and features move on to better homes. 
+This is an integration between Rrepo and persp-topics.
 
 ** Introduction
 
-I had just finished, or so I thought,  [[https://codeberg.org/ZeniesQis/select-grid.git][grid-select]] and I wanted to use it. I already used it in
-my freshly minted [[https://codeberg.org/ZeniesQis/persp-topics.git][persp-topics]] project, so my mind was all about streamlining
-my perspectives and buffers.  All of which has moved on to other projects.
+This is just a few simple functions to make it easy to create new
+Persepectives using Persp-topics with repositories tracked by Rrepo.
+There is a new Rrepo-installed-mode command to open a quick-topic and
+create a new Perspective, and there is a grid select of installed repos
+that don't already have topics.
 
-Currently all there is here is a window function for fun, A couple of
-functions combining rrepo with persp-topics and a nice
-screen capture and screen shot interface to ffmpeg, image magick and
-scrot.
-
-I have a feeling they will move on soon.
-
-To use gs-fun put it into your load-path and require it.
+To use rrepo-pt put it into your load-path and require it.
 
 #+begin_src emacs-lisp
-(require 'gs-fun)
+(require 'rrepo-pt)
 #+end_src
 
-** Grid-select
 
-The primary goal is to create grid-select functions to do various things.
-So there are those, but there are also a lot of infrastructure functions
-that are useful on their own.  The buffer-list functions are quite nice
-as are the screenshot and screen capture functions.
+** Rrepo integration.
 
-** +Four+, +Five+, +Six,+ +Five+, +Four,+ More, Less, Functions, ...
+*** The Category Templates
 
-These keep growing and shrinking. This is the spawning place for new functionalities
-and packages.  Much of which is growing around using grid-select.
+Repo configurations have categories that work well for choosing a
+persp-topics template to use.  There is a variable
+=rrepo-pt-category-templates= that provides a lookup for
+=persp-topic-templates= that can be modified as you wish. This lookup is
+used in both functions below to try to find a topic to use.  If not
+found both will prompt for a template to use.
 
-The buffer functions grew beyond this project and now have their own.
-[[https://codeberg.org/ZeniesQis/gs-buf.git][Gs-buf can be found here.]]
-
-*** Window functions
-
-There is only one so far, its been a great tester and development driver.
-
-**** gs-fun-windows
-
-Early in the development of =grid-select= I woke up with this idea in my
-head. Of course I have C-x 0, C-x 1, C-x 2, and C-x 3 memorized, but a
-grid-select could be cool for that. This function does that. It has
-balance, split-right, split-below, delete, and delete-all-others. It's
-actually pretty nice. The code was super simple. Just a list of words
-and a cond statement.
-
-The cond is long gone, and the features are keeping pace with
-grid-select.
-
-This now has =auto-select= turned on and each selection has a unique
-capitol letter making it a one keystroke grid select.
-
-I have also added the four directions of =wind-move= with names
-with an =!=. Filtering with =!= turns it into a movement grid.
-
-This now also uses the grid-select option of =:continue=.  This causes
-grid-select to recurse as long as it has an action to do until cancelled.
-If a choice without an action is made, it stops and returns the choice.
-
-*** Rrepo integration.
-
-There are a couple of Rrepo related functions now. These are both very
-convenient.
-
-**** gs-fun-rrepo-persp-this
-
-If you have [[https://codeberg.org/ZeniesQis/rrepo.git][Rrepo]], there is a function here that can be mapped to your
-Rrepo-mode-map. =gs-fun-rrepo-persp-this= will search topics by
-their directory to find a match for it's current repo. If it finds one,
-
-rrepo will use that Topic. If it doesn't find a matching topic it uses
-the Quick topic path using the repo's install-id and path so all you
-need to do is choose a spawn template.
-
-Heres a =general-define-key= to add it to your rrepo keymap.
+Both categories and template names are symbols so an entry in
+the category templates list is as simple as this.
 
 #+begin_src emacs-lisp
-  (general-define-key
-    :keymaps 'rrepo-installed-mode-map
-            "p"  'gs-fun-rrepo-persp-this)
+(Elisp . elisp-dev)
 #+end_src
 
-**** gs-fun-repo-select-and-go
+** Interactive functions
 
-There is already a way to create a perspective from within the
-=Rrepo-installed-mode=. Now there is a way to select them by name from the
-Topics menu.
+There are only two functions here, one for use in =Rrepo-installed-mode=
+and the other for use directly and/or from the
+=persp-topics-select-and-go= function via an =Action-list-item=.
+
+*** rrepo-pt-rrepo-persp-this
+
+This function will search topics by their directory to find a match
+for it's current repo. If it finds one, rrepo will use that Topic.
+
+If it doesn't find a matching topic It will search the
+=rrepo-pt-category-templates= for a match and if
+it finds one will use it. Otherwise =persp-topics-quick-topic= will
+prompt for one.
+
+The command =rrepo-pt-persp-this= is bound to "p" in the
+=rrepo-installed-mode-map=.
+
+*** rrepo-pt-repo-select-and-go
 
 This function provides a grid select for any repos that do not have a
 perspective already or a topic defined for them. This makes it super
 easy to create a new perpective from a repo that doesn't need a topic or
 doesn't have one yet.
 
-The =gs-fun-repo-select-and-go= function is a good candidate for the
-=persp-topics-action-list= It provides a list of known installed
-repositories managed by Rrepo that do not have topics defined for them.
-When selected they take the quick-topic path and create a new
-perspective on that repo. To add it to the action list do this.
+The =rrepo-pt-repo-select-and-go= function is a good candidate for the
+=persp-topics-action-list= for direct acces from a keybinding.
+
+It provides a list of known installed repositories managed by Rrepo that
+do not have topics defined for them.
+
+When selected it will try to find a topic template by looking through
+the =rrepo-pt-category-templates=.  Whatever it finds will be
+passed to =persp-topics-quick-topic= along with a name and directory.
+
+If needed, =persp-topics-quick-topic= will prompt for a template.
+
+If you wish to add this function to the =persp-topics-action-list= the
+following code will take care of it.
 
 #+begin_src emacs-lisp
 (setq persp-topics-action-list
       (append persp-topics-action-list
-              '(Repos! . gs-fun-repo-select-and-go)))
+              '(Repos! . rrepo-pt-repo-select-and-go)))
 #+END_SRC
 
-** Screenshots and Screen captures.
 
-*** Screen capture is not currently working for me.
-
-I believe the problem was that my poor little ARM machine was
-over-whelmed.  ffmpeg, when it works pegs all 8 cores of my CPU
-at 100%. 
-
-The exact same command in a terminal works perfectly. =start-process=
-is somehow different. The output buffer looks fine. But the video it
-creates is just pixel junk.
-
-There is a =kill= button for an ffmpeg capture if you start it in a terminal.
-
-I use the following script to start a capture.
-
-#+begin_src shell
-sleep 10; ffmpeg -video_size 1920x1080 -framerate 25 -f x11grab -i :0.0+0,0 ~/Documents/Pictures/$1 
-#+end_src
-
-
-*** Screen shots and stop capture.
-
-Screenshots work great.
-
-Ironically I really needed some easy way to take screenshots and screen
-capture video to show =Grid-select=, =GS-fun=, and =Persp-topics= clearly. A
-picture just doesn't do it. I found [[https://code.tecosaur.net/tec/screenshot.el][Tecosaur's screenshot.el]]
-and there is a package for org =org-attach-screenshot=,
-I also found [[https://github.com/dakra/scrot.el][dakra's scrot.el]] But not much else.
-
-This code uses =ffmpeg=, =import= from image-magick, =scrot= and =wmctrl=
-to get a list of active windows.  All functions ensure the executables
-can be found.
-
-I made two ways to take screenshots. =Image magick= or =scrot=. There is
-=gs-fun-default-screenshot-fn= that can be set to the image magick
-function or the scrot function. That is the function that =lazy-scrot=
-will use.
- 
-So here are some functions and a grid-select for them. All you really
-need is =gs-fun-scr-capt-tot=. You can change the delay before start, do a
-full screen video capture, and you can take a screenshot of a selected
-window or fullscreen.
-
-Most of the funtions are interactive, and if called from lisp also
-present prompts as needed.
-
-**** gs-fun-scr-capt-tot
-
-And friends.
-
-This has a number of interactive functions which were created
-on the path to getting a =grid-select= to do captures and screenshots.
-So here are most of them.
-
-- =gs-fun-scr-capt-tot=                 A grid select for screen video captures and shots.
-- =gs-fun-ffmpeg-capture=          Video capture with =ffmpeg=
-- =gs-fun-ffmpeg-stop=               Stop the video capture.
-- =gs-fun-image-magick-scrot=  Take screen-shots with =image-magick=.
-- =gs-fun-scrot-scrot=                  Take screen-shots with =scrot=.
-- =gs-fun-ffmpeg-trim-end=        Trim the end of a video file by X seconds.
-
-Some functions for convenience
-
-- =gs-fun-lazy-scrot=       Just an easy, take all the defaults, dont ask much.
-- =gs-fun-lazy-fs=            Fullscreen
-- =gs-fun-lazy-select=     Select a window.
-- =gs-fun-dired-capts=    Dired on the default captures directory.
-- =gs-fun-dired-scrots=   Dired on the default scrots directory.
-- =gs-fun-set-capture-delay=
-- =gs-fun-set-screenshot-delay=
-  
-- =gs-fun-select-window-title=  Just for selecting a title to give to image-magick.
-  
 ** Summary
 
- This has been a great experimental platform to test and drive
- development of =grid-select=. It's been rewritten a few times and it
- keeps getting simpler and better. Now I'm on the lookout for more
- places to use grid-select with buffers and perspectives.
+These functions are very nice to have, It is very nice to create a
+perspective from a repo that you want to work on.  They didn't
+belong in persp-topics or in Rrepo, so they found a home here.
 
-The code is super simple and I can see that the possibilities are
-sort of endless. I hope these serve as good examples and others
-find them as useful as I do.
- 
+If you use both Rrepo and Persp-topics I think you will find them
+very nice to have in your workflow.
+
  Enjoy.
  Zenie.

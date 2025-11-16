@@ -1,0 +1,153 @@
+;;; rrepo-pt.el --- Grid-Select fun functions  -*- lexical-binding:t -*-
+
+;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
+;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
+;;
+;; Package-Requires: ((emacs "29.1") (grid-select "0.1") (persp-topics "0.1"))
+;; Keywords: convenience
+;; URL: https://codeberg.org/ZeniesQis/rrepo-pt.git.el
+;; Version: 0.1
+;; SPDX-License-Identifier: GPL-2.0-or-later
+;; Separator: -
+
+;; This program is free software; you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+;;; Commentary:
+;; This is an integration between Rrepo and persp-topics. It makes it
+;; easy to create perspectives using persp-topics directly from Rrepo,
+;; or through a grid-select menu.
+;;
+;; There are only two functions, both will use persp-topics-quick-topic
+;; to create a perspective. Both search the persp-topic definitions for
+;; a topic that matches the installation directory of the repo. If found
+;; that topic will be used. If not, the category of the repo will be
+;; used for another lookup to find a persp-topics template. In any
+;; case persp-topics-quick-topic is called with the information found.
+;;
+;; rrepo will use that Topic. If it doesn't find a matching topic it
+;; uses the Quick Topic, Filling in the name and path with the repo's
+;; install-id and path. It is only necessary to choose a spawn-template.
+;;
+;; rrepo-pt-select-and-go is a good candidate for the select topics action
+;; list. It provides a list of known installed repositories managed by
+;; Rrepo that do not have topics defined for them. When selected they
+;; take the quick-topic path and create a new perspective on that repo.
+;; It's also nice bound to a key.
+;;
+;;
+;; To add it to the action list do this.
+;;
+;; (setq persp-topics-action-list
+;;       (append persp-topics-action-list
+;;         '(Repos! . rrepo-pt-select-and-go)))
+;;
+;; All the buffer select code has gone to make a new home.
+;; https://codeberg.org/ZeniesQis/gs-buf.git
+;;
+;; The functions:
+;;
+;;  - rrepo-pt-select-and-go  - Select from installed Rrepos that don't have
+;;                           topics and create new perspectives.
+;;  - :rrepo-pt-persp-this    - for the Rrepo-installed-mode keymap
+;;
+;;; Code:
+
+(require 'grid-select)
+(require 'rrepo)
+(require 'persp-topics)
+
+(defvar rrepo-pt-category-templates '((Elisp . elisp-dev)
+                                      (Emacs . readme-dired)
+                                      (Emacsn . readme-dired)
+                                      (Sys . dired-eshell-v)
+                                      (Documents . dired-eshell)
+                                      (Play . readme-dired)))
+
+;; Add to the rrepo-installed-mode-map
+(when (boundp 'rrepo-installed-mode-map)
+  (keymap-set rrepo-installed-mode-map "p" #'rrepo-pt-persp-this))
+
+(defun rrepo-pt-persp-this (&optional install-id)
+  "Open a perspective on the current rrepo installation record.
+Searches the known `persp-topics' using the installation path.
+If it finds a match it uses that topic. If there is no match
+it creates a quick topic using the INSTALL-ID and path."
+  (interactive)
+  (let* ((install-id (rrepo-get-id install-id)))
+    (rrepo-pt-quick-topic install-id)))
+
+(defun rrepo-pt-select-and-go ()
+"Give a grid select of Rrepo installs that do not have topics.
+When chosen, create a new perspective using a Quick topic.
+Uses the name and directory of the install so only a template
+choice is needed."
+(interactive)
+(let* ((repos
+        (rrepo-pt-installed-rrepos-sans-topics))
+       (repo-names (rrepo-pt-repo-names repos))
+       (action-fn #'rrepo-pt-quick-topic))
+  
+  (grid-select :items repo-names :action action-fn
+               :current-face persp-topics-ts-current-face
+               :grid-face persp-topics-ts-grid-face
+               :empty-face persp-topics-ts-empty-face)))
+
+;;----------------------------------------------------------
+;; helpers
+;;----------------------------------------------------------
+
+(defun rrepo-pt-installed-rrepos-sans-topics ()
+  "Returns a list of installed repo installs.
+Only gives repos that don't have topics defined for their locations."
+  
+  (thread-last rrepo-installations
+               (mapcar (lambda (repo)
+                         (if (persp-topics-find :dir (cadddr repo))
+                             nil repo)))
+               (delete nil)))
+
+(defun rrepo-pt-quick-topic (name)
+  "Open a topic or Quick topic for an installed repo.
+NAME is Rrepo's installation record ID used for installed-mode.
+
+Try to find an existing persp-topic with the same path as the repo.
+If found, use that topic.
+
+Look for a `persp-topics' template for the category of the repo.
+If found call `persp-topics-quick-topic' with the name, install-path and
+topic template."
+
+  (let* ((category (rrepo-get-installation-category name))
+         (install-path (rrepo-installation-path name))
+         (topic (persp-topics-find :dir install-path))
+         (topic-template (rrepo-pt-get-topic-template category)))
+    category install-path topic topic-template
+    (if topic
+        (persp-topics-goto topic)
+      (persp-topics-quick-topic name install-path topic-template))))
+
+(defun rrepo-pt-get-topic-template (category)
+  "Get the topic template for the configuration with CATEGORY."
+  (cdr (seq-find #'(lambda (c) (eq (car c) category))
+                 rrepo-pt-category-templates)))
+
+(defun rrepo-pt-repo-names (repos)
+"Give a list of repo install names that don't have topics.
+Also omits any active perspectives of the same name.
+REPOS should be a list of rrepo installation records."
+(persp-topics-inactive-or-all (mapcar #'car repos) nil))
+
+(provide 'rrepo-pt)
+;;; rrepo-pt.el ends here.

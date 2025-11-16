@@ -1,0 +1,171 @@
+\input texinfo    @c -*- texinfo -*-
+@c %**start of header
+@setfilename README.info
+@settitle 
+@documentencoding UTF-8
+@documentlanguage en
+@c %**end of header
+
+@dircategory Misc
+@direntry
+* (README).             .
+@end direntry
+
+@finalout
+@titlepage
+@title 
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@end titlepage
+
+@contents
+
+@ifnottex
+@node Top
+@top 
+@end ifnottex
+
+@menu
+* Rrepo-Pt - Rrepo with persp-topics.: Rrepo-Pt - Rrepo with persp-topics. 
+
+@detailmenu
+--- The Detailed Node Listing ---
+
+Rrepo-Pt - Rrepo with persp-topics.
+
+* Introduction::
+* Rrepo integration.: Rrepo integration. 
+* Interactive functions::
+* Summary::
+
+Rrepo integration.
+
+* The Category Templates::
+
+Interactive functions
+
+* rrepo-pt-rrepo-persp-this::
+* rrepo-pt-repo-select-and-go::
+
+@end detailmenu
+@end menu
+
+@node Rrepo-Pt - Rrepo with persp-topics
+@chapter Rrepo-Pt - Rrepo with persp-topics.
+
+This is an integration between Rrepo and persp-topics.
+
+@menu
+* Introduction::
+* Rrepo integration.: Rrepo integration. 
+* Interactive functions::
+* Summary::
+@end menu
+
+@node Introduction
+@section Introduction
+
+This is just a few simple functions to make it easy to create new
+Persepectives using Persp-topics with repositories tracked by Rrepo.
+There is a new Rrepo-installed-mode command to open a quick-topic and
+create a new Perspective, and there is a grid select of installed repos
+that don't already have topics.
+
+To use rrepo-pt put it into your load-path and require it.
+
+@lisp
+(require 'rrepo-pt)
+@end lisp
+
+@node Rrepo integration
+@section Rrepo integration.
+
+@menu
+* The Category Templates::
+@end menu
+
+@node The Category Templates
+@subsection The Category Templates
+
+Repo configurations have categories that work well for choosing a
+persp-topics template to use.  There is a variable
+@samp{rrepo-pt-category-templates} that provides a lookup for
+@samp{persp-topic-templates} that can be modified as you wish. This lookup is
+used in both functions below to try to find a topic to use.  If not
+found both will prompt for a template to use.
+
+Both categories and template names are symbols so an entry in
+the category templates list is as simple as this.
+
+@lisp
+(Elisp . elisp-dev)
+@end lisp
+
+@node Interactive functions
+@section Interactive functions
+
+There are only two functions here, one for use in @samp{Rrepo-installed-mode}
+and the other for use directly and/or from the
+@samp{persp-topics-select-and-go} function via an @samp{Action-list-item}.
+
+@menu
+* rrepo-pt-rrepo-persp-this::
+* rrepo-pt-repo-select-and-go::
+@end menu
+
+@node rrepo-pt-rrepo-persp-this
+@subsection rrepo-pt-rrepo-persp-this
+
+This function will search topics by their directory to find a match
+for it's current repo. If it finds one, rrepo will use that Topic.
+
+If it doesn't find a matching topic It will search the
+@samp{rrepo-pt-category-templates} for a match and if
+it finds one will use it. Otherwise @samp{persp-topics-quick-topic} will
+prompt for one.
+
+The command @samp{rrepo-pt-persp-this} is bound to "p" in the
+@samp{rrepo-installed-mode-map}.
+
+@node rrepo-pt-repo-select-and-go
+@subsection rrepo-pt-repo-select-and-go
+
+This function provides a grid select for any repos that do not have a
+perspective already or a topic defined for them. This makes it super
+easy to create a new perpective from a repo that doesn't need a topic or
+doesn't have one yet.
+
+The @samp{rrepo-pt-repo-select-and-go} function is a good candidate for the
+@samp{persp-topics-action-list} for direct acces from a keybinding.
+
+It provides a list of known installed repositories managed by Rrepo that
+do not have topics defined for them.
+
+When selected it will try to find a topic template by looking through
+the @samp{rrepo-pt-category-templates}.  Whatever it finds will be
+passed to @samp{persp-topics-quick-topic} along with a name and directory.
+
+If needed, @samp{persp-topics-quick-topic} will prompt for a template.
+
+If you wish to add this function to the @samp{persp-topics-action-list} the
+following code will take care of it.
+
+@lisp
+(setq persp-topics-action-list
+      (append persp-topics-action-list
+              '(Repos! . rrepo-pt-repo-select-and-go)))
+@end lisp
+
+@node Summary
+@section Summary
+
+These functions are very nice to have, It is very nice to create a
+perspective from a repo that you want to work on.  They didn't
+belong in persp-topics or in Rrepo, so they found a home here.
+
+If you use both Rrepo and Persp-topics I think you will find them
+very nice to have in your workflow.
+
+Enjoy.
+Zenie.
+
+@bye
