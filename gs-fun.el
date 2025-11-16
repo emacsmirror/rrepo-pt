@@ -76,9 +76,15 @@
 ;;; Code:
 
 (require 'grid-select)
-(require 'perspective)
 (require 'consult)
 (require 'f)
+
+(defvar gs-fun-rrepo-templates '((Elisp . elisp-dev)
+                           (Emacs . readme-dired)
+                           (Emacsn . readme-dired)
+                           (Sys . dired-eshell-v)
+                           (Documents . dired-eshell)
+                           (Play . readme-dired)))
 
 ;; Screenshots and screen capture settings.
 
@@ -194,12 +200,20 @@ Only gives repos that don't have topics defined for their locations."
   "Open a Quick topic for an installed repo.
 Given a list of Rrepo installed REPOS and a NAME create a
 perspective a Quick topic on that directory with that name."
-  (let ((repo
-         (thread-last repos
-                      (mapcar (lambda (repo) (when (equal (car repo) name) repo)))
-                      (delete nil)
-                      car)))
-    (persp-topics-quick-topic name (cadddr repo))))
+  (let* ((repo
+          (thread-last repos
+                       (mapcar (lambda (repo) (when (equal (car repo) name) repo)))
+                       (delete nil)
+                       car))
+         (category (caddr repo))
+         (install-dir (cadddr repo))
+         (topic-template (gs-fun-get-topic-template category)))
+    (persp-topics-quick-topic name install-dir topic-template)))
+
+(defun gs-fun-get-topic-template (name)
+  "Get the topic template for the configuration with NAME."
+  (cdr (seq-find #'(lambda (c) (eq (car c) name))
+                 gs-fun-rrepo-templates)))
 
 (defun gs-fun-repo-names (repos)
   "Give a list of repo install names that don't have topics.
