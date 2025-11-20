@@ -95,7 +95,7 @@ Uses the name and directory of the install so only a template
 choice is needed."
 (interactive)
 (let* ((repos
-        (rrepo-pt-installed-rrepos-sans-topics))
+        (rrepo-pt-installed-repos-sans-topics))
        (repo-names (rrepo-pt-repo-names repos))
        (action-fn #'rrepo-pt-quick-topic))
   
@@ -108,7 +108,7 @@ choice is needed."
 ;; helpers
 ;;----------------------------------------------------------
 
-(defun rrepo-pt-installed-rrepos-sans-topics ()
+(defun rrepo-pt-installed-repos-sans-topics ()
   "Returns a list of installed repo installs.
 Only gives repos that don't have topics defined for their locations."
   
