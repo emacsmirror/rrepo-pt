@@ -64,8 +64,12 @@
 ;;
 ;;; Code:
 
+(defvar rrepo-pt-select-by-category t
+  "Select repositories narrowed by their groups.")
+
 (require 'grid-select)
 (require 'rrepo)
+(require 'gs-rrepo)
 (require 'persp-topics)
 
 (defvar rrepo-pt-category-templates '((Elisp . elisp-dev)
@@ -88,21 +92,28 @@ it creates a quick topic using the INSTALL-ID and path."
   (let* ((install-id (rrepo-get-id install-id)))
     (rrepo-pt-quick-topic install-id)))
 
-(defun rrepo-pt-select-and-go ()
-"Give a grid select of Rrepo installs that do not have topics.
+(defun rrepo-pt-perspective ()
+  "Give a grid select of Rrepo installs that do not have topics.
 When chosen, create a new perspective using a Quick topic.
 Uses the name and directory of the install so only a template
-choice is needed."
-(interactive)
-(let* ((repos
-        (rrepo-pt-installed-repos-sans-topics))
-       (repo-names (rrepo-pt-repo-names repos))
-       (action-fn #'rrepo-pt-quick-topic))
-  
-  (grid-select :items repo-names :action action-fn
-               :current-face persp-topics-ts-current-face
-               :grid-face persp-topics-ts-grid-face
-               :empty-face persp-topics-ts-empty-face)))
+choice is needed.
+
+When selecting by category all repos are given even if they do
+have topics."
+  (interactive)
+  (let* ((repos
+          (rrepo-pt-installed-rrepos-sans-topics))
+         (repo-names (rrepo-pt-repo-names repos))
+         (action-fn #'rrepo-pt-quick-topic))
+
+    ;; Should fix the faces when taking the group by path.
+    ;; FIXME
+    (if rrepo-pt-select-by-category
+        (gs-rrepo-action-by-category action-fn)
+      (grid-select :items repo-names :action action-fn
+                   :current-face persp-topics-ts-current-face
+                   :grid-face persp-topics-ts-grid-face
+                   :empty-face persp-topics-ts-empty-face))))
 
 ;;----------------------------------------------------------
 ;; helpers
@@ -148,6 +159,7 @@ topic template."
 Also omits any active perspectives of the same name.
 REPOS should be a list of rrepo installation records."
 (persp-topics-inactive-or-all (mapcar #'car repos) nil))
+
 
 (provide 'rrepo-pt)
 ;;; rrepo-pt.el ends here.
