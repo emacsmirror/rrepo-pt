@@ -82,11 +82,9 @@
 ;;Help maintain the purity of gs-rrepo to non perspective stuff.
 ;;(persp . rrepo-pt-perspective) will be added here.
 ;; Add the perspective function into the action list for gs-rrepo.
-(setq gs-rrepo-action-list
-      (append '((persp . rrepo-pt-perspective))
-              gs-rrepo-action-list))
 
-;; I thought I might need this...
+(rrepo-pt-insure-persp-action)
+
 (defun rrepo-pt-insure-persp-action ()
   (when (eq 0 (length
                (seq-filter
