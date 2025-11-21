@@ -86,6 +86,16 @@
       (append '((persp . rrepo-pt-perspective))
               gs-rrepo-action-list))
 
+;; I thought I might need this...
+(defun rrepo-pt-insure-persp-action ()
+  (when (eq 0 (length
+               (seq-filter
+                (lambda (i) (equal i 'persp))
+                (map-keys gs-rrepo-action-list))))
+    (setq gs-rrepo-action-list
+          (append '((persp . rrepo-pt-perspective))
+                  gs-rrepo-action-list))))
+
 ;; Add to the rrepo-installed-mode-map
 (when (boundp 'rrepo-installed-mode-map)
   (keymap-set rrepo-installed-mode-map "p" #'rrepo-pt-persp-this))
