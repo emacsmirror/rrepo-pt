@@ -120,7 +120,7 @@ When selecting by category all repos are given even if they do
 have topics."
   (interactive)
   (let* ((repos
-          (rrepo-pt-installed-rrepos-sans-topics))
+          (rrepo-pt-installed-repos-sans-topics))
          (repo-names (rrepo-pt-repo-names repos))
          (action-fn #'rrepo-pt-quick-topic))
 
