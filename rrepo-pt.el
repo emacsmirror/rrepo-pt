@@ -83,8 +83,8 @@
 ;;(persp . rrepo-pt-perspective) will be added here.
 ;; Add the perspective function into the action list for gs-rrepo.
 (setq gs-rrepo-action-list
-      (append '((persp . rrepo-pt-perspective)
-                gs-rrepo-action-list)))
+      (append '((persp . rrepo-pt-perspective))
+              gs-rrepo-action-list))
 
 ;; Add to the rrepo-installed-mode-map
 (when (boundp 'rrepo-installed-mode-map)
