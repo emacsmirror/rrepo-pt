@@ -83,9 +83,10 @@
 ;;(persp . rrepo-pt-perspective) will be added here.
 ;; Add the perspective function into the action list for gs-rrepo.
 
-(rrepo-pt-insure-persp-action)
-
 (defun rrepo-pt-insure-persp-action ()
+  "This makes sure there is a perspective entry in gs-rrepo actions.
+It appends a perspective action item to the `gs-rrepo' grid select.
+It needs to be checked against multiple requires."
   (when (eq 0 (length
                (seq-filter
                 (lambda (i) (equal i 'persp))
@@ -93,6 +94,8 @@
     (setq gs-rrepo-action-list
           (append '((persp . rrepo-pt-perspective))
                   gs-rrepo-action-list))))
+
+(rrepo-pt-insure-persp-action)
 
 ;; Add to the rrepo-installed-mode-map
 (when (boundp 'rrepo-installed-mode-map)
