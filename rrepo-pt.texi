@@ -44,7 +44,7 @@ Rrepo integration.
 Interactive functions
 
 * rrepo-pt-rrepo-persp-this::
-* rrepo-pt-repo-select-and-go::
+* rrepo-pt-perspective::
 
 @end detailmenu
 @end menu
@@ -109,7 +109,7 @@ and the other for use directly and/or from the
 
 @menu
 * rrepo-pt-rrepo-persp-this::
-* rrepo-pt-repo-select-and-go::
+* rrepo-pt-perspective::
 @end menu
 
 @node rrepo-pt-rrepo-persp-this
@@ -126,15 +126,15 @@ prompt for one.
 The command @samp{rrepo-pt-persp-this} is bound to "p" in the
 @samp{rrepo-installed-mode-map}.
 
-@node rrepo-pt-repo-select-and-go
-@subsection rrepo-pt-repo-select-and-go
+@node rrepo-pt-perspective
+@subsection rrepo-pt-perspective
 
 This function provides a grid select for any repos that do not have a
 perspective already or a topic defined for them. This makes it super
 easy to create a new perpective from a repo that doesn't need a topic or
 doesn't have one yet.
 
-The @samp{rrepo-pt-repo-select-and-go} function is a good candidate for the
+The @samp{rrepo-pt-perspective} function is a good candidate for the
 @samp{persp-topics-action-list} for direct acces from a keybinding.
 
 It provides a list of known installed repositories managed by Rrepo that
@@ -152,7 +152,7 @@ following code will take care of it.
 @lisp
 (setq persp-topics-action-list
       (append persp-topics-action-list
-              '(Repos! . rrepo-pt-repo-select-and-go)))
+              '(Repos! . rrepo-pt-perspective)))
 @end lisp
 
 @node Summary
