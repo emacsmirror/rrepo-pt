@@ -51,16 +51,16 @@
 ;;
 ;; (setq persp-topics-action-list
 ;;       (append persp-topics-action-list
-;;         '(Repos! . rrepo-pt-select-and-go)))
+;;         '(Repos! . rrepo-pt-perspective)))
 ;;
 ;; All the buffer select code has gone to make a new home.
 ;; https://codeberg.org/ZeniesQis/gs-buf.git
 ;;
 ;; The functions:
 ;;
-;;  - rrepo-pt-select-and-go  - Select from installed Rrepos that don't have
+;;  - rrepo-pt-perspective - Select from installed Rrepos that don't have
 ;;                           topics and create new perspectives.
-;;  - :rrepo-pt-persp-this    - for the Rrepo-installed-mode keymap
+;;  - rrepo-pt-persp-this    - for the Rrepo-installed-mode keymap
 ;;
 ;;; Code:
 
@@ -83,19 +83,24 @@
 ;;(persp . rrepo-pt-perspective) will be added here.
 ;; Add the perspective function into the action list for gs-rrepo.
 
-(defun rrepo-pt-insure-persp-action ()
+(defun rrepo-pt-insure-persp-action (action-list key)
   "This makes sure there is a perspective entry in gs-rrepo actions.
-It appends a perspective action item to the `gs-rrepo' grid select.
-It needs to be checked against multiple requires."
+
+It appends a perspective action item named KEY to the ACTION-LIST given.
+This prevents duplicates against multiple requires."
   (when (eq 0 (length
                (seq-filter
-                (lambda (i) (equal i 'persp))
-                (map-keys gs-rrepo-action-list))))
-    (setq gs-rrepo-action-list
-          (append '((persp . rrepo-pt-perspective))
-                  gs-rrepo-action-list))))
+                (lambda (i) (equal i key))
+                (map-keys action-list))))
 
-(rrepo-pt-insure-persp-action)
+    (append (list (cons key 'rrepo-pt-perspective))
+            action-list)))
+
+;; The rrepo perspective action to gs-repos and persp-topics.
+(setq gs-rrepo-action-list
+      (rrepo-pt-insure-persp-action gs-rrepo-action-list 'persp))
+(setq persp-topics-action-list
+      (rrepo-pt-insure-persp-action persp-topics-action-list 'Repos!))
 
 ;; Add to the rrepo-installed-mode-map
 (when (boundp 'rrepo-installed-mode-map)
