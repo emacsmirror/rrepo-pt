@@ -68,18 +68,22 @@ perspective already or a topic defined for them. This makes it super
 easy to create a new perpective from a repo that doesn't need a topic or
 doesn't have one yet.
 
+The =rrepo-pt-perspective= function is automatically added to the
+=persp-topics-action-list= and the =gs-rrepo-action-list= if =gs-rrepo=
+installed.
 
-FIXME!!
-The =rrepo-pt-perspective= function is a good candidate for the
-=persp-topics-action-list= for direct acces from a keybinding.
-
-It provides a list of known installed repositories managed by Rrepo that
-do not have topics defined for them.
+=rrepo-pt-perspective= provides a list of known installed repositories
+managed by Rrepo that do not have topics defined for them.
 
 When selected it will try to find a topic template by looking through
-the =rrepo-pt-category-templates=.  Whatever it finds will be
-passed to =persp-topics-quick-topic= along with a name and directory.
-#+END_SRC
+the =rrepo-pt-category-templates=. Whatever it finds will be passed to
+=persp-topics-quick-topic= along with a name and directory.
+
+If the variable =rrepo-pt-select-by-category= is non-nil
+=rrepo-pt-perspective= will instead provide a grid-select of all installed
+categories, followed by all the installed repositories in the chosen
+category. When chosen it will find the proper topic template for the
+category and create the perspective. #+END_SRC
 
 ** Summary
 

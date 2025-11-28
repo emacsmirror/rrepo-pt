@@ -124,34 +124,40 @@ have topics."
          (repo-names (rrepo-pt-repo-names repos))
          (action-fn #'rrepo-pt-quick-topic))
 
-    (rrepo-pt-grid-select :items repo-names :action action-fn)))
+    (if rrepo-pt-select-by-category
+        (rrepo-pt-action-by-category action-fn)
+      (rrepo-pt-grid-select :items repo-names :action action-fn))))
 
 (cl-defun rrepo-pt-grid-select (&key items action)
   "Give a `grid-select' of ITEMS with the `persp-topics' faces.
 Uses the given ACTION when an item is selected."
-  (if rrepo-pt-select-by-category
-      (rrepo-pt-action-by-category action)
-    (grid-select :items items :action action
-                 :current-face persp-topics-ts-current-face
-                 :grid-face persp-topics-ts-grid-face
-                 :empty-face persp-topics-ts-empty-face)))
+
+  (grid-select :items items :action action
+               :current-face persp-topics-ts-current-face
+               :grid-face persp-topics-ts-grid-face
+               :empty-face persp-topics-ts-empty-face))
 
 (defun rrepo-pt-action-by-category (final-action)
   "A grid select to choose a repo by category.
 Passes FINAL-ACTION on to the next `grid-select'."
-  (rrepo-pt-grid-select :items (rrepo-categories-of-installations)
-                :action (apply-partially
-                         'rrepo-pt-action-in-category final-action)))
+  (rrepo-pt-grid-select
+   :items (rrepo-pt-installed-repo-category-names-sans-persp)
+   :action (apply-partially
+            'rrepo-pt-action-in-category final-action)))
 
 (defun rrepo-pt-action-in-category (action category)
-  "A grid select of the installed repos in CATEGORY.
+  "A grid select of the installed repos without perspectives in CATEGORY.
 The function given in ACTION is used for the `grid-select' action."
-  (rrepo-pt-grid-select :items (rrepo-installations-in-category category)
-                :action action))
+  (rrepo-pt-grid-select
+   :items   (rrepo-pt-repos-sans-persp
+             (rrepo-installations-in-category category))
+   :action action))
 
 ;;----------------------------------------------------------
-;; helpers
+;; helpers: Rrepo installations and installation categories.
 ;;----------------------------------------------------------
+;; A lot of this is making sure the category and repo name lists
+;; are for installations that don't already have a perspective.
 
 (defun rrepo-pt-installed-repos-sans-topics ()
   "Returns a list of installed repo installs.
@@ -161,7 +167,42 @@ Only gives repos that don't have topics defined for their locations."
                (mapcar (lambda (repo)
                          (if (persp-topics-find :dir (cadddr repo))
                              nil repo)))
-               (delete nil)))
+               (delete nil)
+               rrepo-pt-repos-sans-persp))
+
+(defun rrepo-pt-installed-repo-category-names-sans-persp ()
+  "Return a list of installed Rrepo categories without perspectives."
+  (rrepo-pt-installed-repo-categories
+   (rrepo-pt-rrepo-installs-sans-persp)))
+
+(defun rrepo-pt-rrepo-installs-sans-persp ()
+  "Filter rrepo-installations against the perspective names.
+Returns a list of installation records that do not have perspectives."
+  (let ((persp-names (persp-names)))
+    (cl-remove-if (lambda (repo-install)
+                    (cl-some (lambda (persp-name)
+                               (eq (car repo-install) persp-name))
+                             persp-names))
+                  rrepo-installations)))
+
+(defun rrepo-pt-repos-sans-persp (repos)
+  "Filter REPOS against the perspective names.
+Return a list of REPOS names without perspectives."
+  (let ((persp-names (persp-names)))
+    (cl-remove-if (lambda (repo-name)
+                    (cl-some (lambda (persp-name)
+                               (eq repo-name persp-name))
+                             persp-names))
+                  repos)))
+
+(defun rrepo-pt-installed-repo-categories (repo-installations)
+  "Return  list of categories from a list of REPO-INSTALLATIONS.
+Return all categories regardless of perspectives."
+  (delete-dups (mapcar 'caddr repo-installations)))
+
+;;-----------------------------------------------------------
+;; Quick topics and topic templates
+;;-----------------------------------------------------------
 
 (defun rrepo-pt-quick-topic (name)
   "Open a topic or Quick topic for an installed repo.

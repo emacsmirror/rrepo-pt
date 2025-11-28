@@ -104,8 +104,14 @@ the category templates list is as simple as this.
 @section Interactive functions
 
 There are only two functions here, one for use in @samp{Rrepo-installed-mode}
-and the other for use directly and/or from the
-@samp{persp-topics-select-and-go} function via an @samp{Action-list-item}.
+and the other for use directly.  It works well as an @samp{action-list-item} and as
+a key binding.
+
+The @samp{rrepo-pt-persp-this} function is added to the @samp{rrepo-installed-mode}
+keymap as @samp{p}.
+
+The @samp{rrepo-pt-perspective} function is also added to the @samp{rrepo-map} as @samp{p}
+and to the @samp{persp-topics-map} as @samp{r} respectively.
 
 @menu
 * rrepo-pt-rrepo-persp-this::
@@ -134,26 +140,22 @@ perspective already or a topic defined for them. This makes it super
 easy to create a new perpective from a repo that doesn't need a topic or
 doesn't have one yet.
 
-The @samp{rrepo-pt-perspective} function is a good candidate for the
-@samp{persp-topics-action-list} for direct acces from a keybinding.
+The @samp{rrepo-pt-perspective} function is automatically added to the
+@samp{persp-topics-action-list} and the @samp{gs-rrepo-action-list} if @samp{gs-rrepo}
+installed.
 
-It provides a list of known installed repositories managed by Rrepo that
-do not have topics defined for them.
+@samp{rrepo-pt-perspective} provides a list of known installed repositories
+managed by Rrepo that do not have topics defined for them.
 
 When selected it will try to find a topic template by looking through
-the @samp{rrepo-pt-category-templates}.  Whatever it finds will be
-passed to @samp{persp-topics-quick-topic} along with a name and directory.
+the @samp{rrepo-pt-category-templates}. Whatever it finds will be passed to
+@samp{persp-topics-quick-topic} along with a name and directory.
 
-If needed, @samp{persp-topics-quick-topic} will prompt for a template.
-
-If you wish to add this function to the @samp{persp-topics-action-list} the
-following code will take care of it.
-
-@lisp
-(setq persp-topics-action-list
-      (append persp-topics-action-list
-              '(Repos! . rrepo-pt-perspective)))
-@end lisp
+If the variable @samp{rrepo-pt-select-by-category} is non-nil
+@samp{rrepo-pt-perspective} will instead provide a grid-select of all installed
+categories, followed by all the installed repositories in the chosen
+category. When chosen it will find the proper topic template for the
+category and create the perspective. #+END@math{_SRC}
 
 @node Summary
 @section Summary
