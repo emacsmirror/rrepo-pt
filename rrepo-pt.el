@@ -69,7 +69,6 @@
 
 (require 'grid-select)
 (require 'rrepo)
-(require 'gs-rrepo)
 (require 'persp-topics)
 
 (defvar rrepo-pt-category-templates '((Elisp . elisp-dev)
@@ -79,46 +78,20 @@
                               (Documents . dired-eshell)
                               (Play . readme-dired)))
 
-;;Help maintain the purity of gs-rrepo to non perspective stuff.
-;;(persp . rrepo-pt-perspective) will be added here.
-;; Add the perspective function into the action list for gs-rrepo.
+;; Add the rrepo perspective action to gs-repos and persp-topics.
+(when (package-installed-p 'gs-rrepo)
+  (require 'gs-rrepo)
+  (gs-rrepo-ensure-action (cons 'persp #'rrepo-pt-perspective)))
 
-(defun rrepo-pt-insure-persp-action (action-list key)
-  "This makes sure there is a perspective entry in gs-rrepo actions.
+(persp-topics-ensure-action (cons 'Repos! #'rrepo-pt-perspective))
 
-It appends a perspective action item named KEY to the ACTION-LIST given.
-This prevents duplicates against multiple requires."
-  (when (eq 0 (length
-               (seq-filter
-                (lambda (i) (equal i key))
-                (map-keys action-list))))
+;; Add persp-this to the rrepo-installed-mode-map
+(keymap-set rrepo-installed-mode-map "p" #'rrepo-pt-persp-this)
 
-    (append (list (cons key 'rrepo-pt-perspective))
-            action-list)))
-
-;; FIXME!!!!
-;; Assumes gs-rrepo exists.
-;;
-;; Requires it below.  For the categorical group selects
-;; Should be asking them to update their action lists.
-
-
-;; Should ask them to add an action..
-
-;; The rrepo perspective action to gs-repos and persp-topics.
-(setq gs-rrepo-action-list
-      (rrepo-pt-insure-persp-action gs-rrepo-action-list 'persp))
-(setq persp-topics-action-list
-      (rrepo-pt-insure-persp-action persp-topics-action-list 'Repos!))
-
-;; Add to the rrepo-installed-mode-map
-(when (boundp 'rrepo-installed-mode-map)
-  (keymap-set rrepo-installed-mode-map "p" #'rrepo-pt-persp-this))
-
-;; Add Repo perspective to the persp-topics map.
+;; Add the Repos perspective function to the persp-topics map.
 (keymap-set persp-topics-map "r" #'rrepo-pt-perspective)
 
-;; Add Repo perspective to the rrepo map.
+;; Add Repos perspective function to the rrepo map.
 (keymap-set rrepo-map "p" #'rrepo-pt-perspective)
 
 (defun rrepo-pt-persp-this (&optional install-id)
@@ -144,14 +117,30 @@ have topics."
          (repo-names (rrepo-pt-repo-names repos))
          (action-fn #'rrepo-pt-quick-topic))
 
-    ;; Should fix the faces when taking the group by path.
-    ;; FIXME
-    (if rrepo-pt-select-by-category
-        (gs-rrepo-action-by-category action-fn)
-      (grid-select :items repo-names :action action-fn
-                   :current-face persp-topics-ts-current-face
-                   :grid-face persp-topics-ts-grid-face
-                   :empty-face persp-topics-ts-empty-face))))
+    (rrepo-pt-grid-select :items repo-names :action action-fn)))
+
+(cl-defun rrepo-pt-grid-select (&key items action)
+  "Give a `grid-select' of ITEMS with the `persp-topics' faces.
+Uses the given ACTION when an item is selected."
+  (if rrepo-pt-select-by-category
+      (rrepo-pt-action-by-category action)
+    (grid-select :items items :action action
+                 :current-face persp-topics-ts-current-face
+                 :grid-face persp-topics-ts-grid-face
+                 :empty-face persp-topics-ts-empty-face)))
+
+(defun rrepo-pt-action-by-category (final-action)
+  "A grid select to choose a repo by category.
+Passes FINAL-ACTION on to the next `grid-select'."
+  (rrepo-pt-grid-select :items (rrepo-categories-of-installations)
+                :action (apply-partially
+                         'rrepo-pt-action-in-category final-action)))
+
+(defun rrepo-pt-action-in-category (action category)
+  "A grid select of the installed repos in CATEGORY.
+The function given in ACTION is used for the `grid-select' action."
+  (rrepo-pt-grid-select :items (rrepo-installations-in-category category)
+                :action action))
 
 ;;----------------------------------------------------------
 ;; helpers
@@ -160,7 +149,7 @@ have topics."
 (defun rrepo-pt-installed-repos-sans-topics ()
   "Returns a list of installed repo installs.
 Only gives repos that don't have topics defined for their locations."
-  
+
   (thread-last rrepo-installations
                (mapcar (lambda (repo)
                          (if (persp-topics-find :dir (cadddr repo))
