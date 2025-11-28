@@ -39,8 +39,14 @@ the category templates list is as simple as this.
 ** Interactive functions
 
 There are only two functions here, one for use in =Rrepo-installed-mode=
-and the other for use directly and/or from the
-=persp-topics-select-and-go= function via an =Action-list-item=.
+and the other for use directly.  It works well as an =action-list-item= and as
+a key binding.
+
+The =rrepo-pt-persp-this= function is added to the =rrepo-installed-mode=
+keymap as =p=.
+
+The =rrepo-pt-perspective= function is also added to the =rrepo-map= as =p=
+and to the =persp-topics-map= as =r= respectively.
 
 *** rrepo-pt-rrepo-persp-this
 
@@ -62,6 +68,8 @@ perspective already or a topic defined for them. This makes it super
 easy to create a new perpective from a repo that doesn't need a topic or
 doesn't have one yet.
 
+
+FIXME!!
 The =rrepo-pt-perspective= function is a good candidate for the
 =persp-topics-action-list= for direct acces from a keybinding.
 
@@ -71,18 +79,7 @@ do not have topics defined for them.
 When selected it will try to find a topic template by looking through
 the =rrepo-pt-category-templates=.  Whatever it finds will be
 passed to =persp-topics-quick-topic= along with a name and directory.
-
-If needed, =persp-topics-quick-topic= will prompt for a template.
-
-If you wish to add this function to the =persp-topics-action-list= the
-following code will take care of it.
-
-#+begin_src emacs-lisp
-(setq persp-topics-action-list
-      (append persp-topics-action-list
-              '(Repos! . rrepo-pt-perspective)))
 #+END_SRC
-
 
 ** Summary
 

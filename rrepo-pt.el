@@ -96,6 +96,15 @@ This prevents duplicates against multiple requires."
     (append (list (cons key 'rrepo-pt-perspective))
             action-list)))
 
+;; FIXME!!!!
+;; Assumes gs-rrepo exists.
+;;
+;; Requires it below.  For the categorical group selects
+;; Should be asking them to update their action lists.
+
+
+;; Should ask them to add an action..
+
 ;; The rrepo perspective action to gs-repos and persp-topics.
 (setq gs-rrepo-action-list
       (rrepo-pt-insure-persp-action gs-rrepo-action-list 'persp))
@@ -105,6 +114,12 @@ This prevents duplicates against multiple requires."
 ;; Add to the rrepo-installed-mode-map
 (when (boundp 'rrepo-installed-mode-map)
   (keymap-set rrepo-installed-mode-map "p" #'rrepo-pt-persp-this))
+
+;; Add Repo perspective to the persp-topics map.
+(keymap-set persp-topics-map "r" #'rrepo-pt-perspective)
+
+;; Add Repo perspective to the rrepo map.
+(keymap-set rrepo-map "p" #'rrepo-pt-perspective)
 
 (defun rrepo-pt-persp-this (&optional install-id)
   "Open a perspective on the current rrepo installation record.
