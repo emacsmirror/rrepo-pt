@@ -67,6 +67,9 @@
 (defvar rrepo-pt-select-by-category t
   "Select repositories narrowed by their groups.")
 
+(defvar rrepo-pt-perspective-prefix "o"
+  "The letter to put `rrepo-pt-perspective' in the `perspective-map'.")
+
 (require 'grid-select)
 (require 'rrepo)
 (require 'persp-topics)
@@ -93,6 +96,10 @@
 
 ;; Add Repos perspective function to the rrepo map.
 (keymap-set rrepo-map "p" #'rrepo-pt-perspective)
+
+(if rrepo-pt-perspective-prefix
+    (keymap-set perspective-map
+                rrepo-pt-perspective-prefix #'rrepo-pt-perspective))
 
 (defun rrepo-pt-persp-this (&optional install-id)
   "Open a perspective on the current rrepo installation record.
