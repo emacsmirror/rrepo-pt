@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (grid-select "0.1") (persp-topics "0.1"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-pt.git.el
-;; Version: 0.2
+;; Version: 0.3
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
@@ -89,7 +89,7 @@
 (persp-topics-ensure-action (cons 'Repos! #'rrepo-pt-perspective))
 
 ;; Add persp-this to the rrepo-installed-mode-map
-(keymap-set rrepo-installed-mode-map "p" #'rrepo-pt-persp-this)
+(keymap-set rrepo-installed-mode-map "t" #'rrepo-pt-persp-this)
 
 ;; Add the Repos perspective function to the persp-topics map.
 (keymap-set persp-topics-map "r" #'rrepo-pt-perspective)
