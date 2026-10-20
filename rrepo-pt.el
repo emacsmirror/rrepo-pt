@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (grid-select "0.1") (persp-topics "0.1"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-pt.git.el
-;; Version: 0.3
+;; Version: 0.4
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
@@ -219,7 +219,8 @@ topic template."
          (install-path (rrepo-installation-path name))
          (topic (persp-topics-find :dir install-path))
          (topic-template (rrepo-pt-get-topic-template category)))
-    category install-path topic topic-template
+    (message "quick-topic cat: %s  path: %s  topic: %s  template: %s"
+             category install-path topic topic-template)
     (if topic
         (persp-topics-goto topic)
       (persp-topics-quick-topic name install-path topic-template))))
