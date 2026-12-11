@@ -14,7 +14,7 @@
 @finalout
 @titlepage
 @title 
-@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@author Erica Lina Qi
 @end titlepage
 
 @contents
@@ -67,7 +67,7 @@ This is an integration between Rrepo and persp-topics.
 This is just a few simple functions to make it easy to create new
 Persepectives using Persp-topics with repositories tracked by Rrepo.
 There is a new Rrepo-installed-mode command to open a quick-topic and
-create a new Perspective, and there is a grid select of installed repos
+create a new Perspective@comma{} and there is a grid select of installed repos
 that don't already have topics.
 
 To use rrepo-pt put it into your load-path and require it.
@@ -103,7 +103,7 @@ the category templates list is as simple as this.
 @node Interactive functions
 @section Interactive functions
 
-There are only two functions here, one for use in @samp{Rrepo-installed-mode}
+There are only two functions here@comma{} one for use in @samp{Rrepo-installed-mode}
 and the other for use directly.  It works well as an @samp{action-list-item} and as
 a key binding.
 
@@ -122,7 +122,7 @@ and to the @samp{persp-topics-map} as @samp{r} respectively.
 @subsection rrepo-pt-rrepo-persp-this
 
 This function will search topics by their directory to find a match
-for it's current repo. If it finds one, rrepo will use that Topic.
+for it's current repo. If it finds one@comma{} rrepo will use that Topic.
 
 If it doesn't find a matching topic It will search the
 @samp{rrepo-pt-category-templates} for a match and if
@@ -153,16 +153,16 @@ the @samp{rrepo-pt-category-templates}. Whatever it finds will be passed to
 
 If the variable @samp{rrepo-pt-select-by-category} is non-nil
 @samp{rrepo-pt-perspective} will instead provide a grid-select of all installed
-categories, followed by all the installed repositories in the chosen
+categories@comma{} followed by all the installed repositories in the chosen
 category. When chosen it will find the proper topic template for the
 category and create the perspective. #+END@math{_SRC}
 
 @node Summary
 @section Summary
 
-These functions are very nice to have, It is very nice to create a
+These functions are very nice to have@comma{} It is very nice to create a
 perspective from a repo that you want to work on.  They didn't
-belong in persp-topics or in Rrepo, so they found a home here.
+belong in persp-topics or in Rrepo@comma{} so they found a home here.
 
 If you use both Rrepo and Persp-topics I think you will find them
 very nice to have in your workflow.

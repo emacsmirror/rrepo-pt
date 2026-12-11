@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (grid-select "0.1") (persp-topics "0.1"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-pt.git.el
-;; Version: 0.4
+;; Version: 0.5
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
