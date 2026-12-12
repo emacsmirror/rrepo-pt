@@ -14,7 +14,7 @@
 @finalout
 @titlepage
 @title 
-@author Erica Lina Qi
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
 @end titlepage
 
 @contents
@@ -33,6 +33,7 @@
 Rrepo-Pt - Rrepo with persp-topics.
 
 * Introduction::
+* Installation.: Installation. 
 * Rrepo integration.: Rrepo integration. 
 * Interactive functions::
 * Summary::
@@ -56,6 +57,7 @@ This is an integration between Rrepo and persp-topics.
 
 @menu
 * Introduction::
+* Installation.: Installation. 
 * Rrepo integration.: Rrepo integration. 
 * Interactive functions::
 * Summary::
@@ -69,6 +71,15 @@ Persepectives using Persp-topics with repositories tracked by Rrepo.
 There is a new Rrepo-installed-mode command to open a quick-topic and
 create a new Perspective@comma{} and there is a grid select of installed repos
 that don't already have topics.
+
+@node Installation
+@section Installation.
+
+Rrepo-pt is available from my @samp{Zelpa} package archive.
+Follow the directions here at @uref{https://zeniesqis.codeberg.page/zelpa/, ZeniesQis.codeberg.page/zelpa}
+to add it to your @samp{package-archives-alist}.
+
+Then install as normal using @samp{package-install}@comma{} @samp{list-packages} or @samp{use-package}.
 
 To use rrepo-pt put it into your load-path and require it.
 

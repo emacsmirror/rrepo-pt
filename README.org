@@ -1,4 +1,3 @@
-
 * Rrepo-Pt - Rrepo with persp-topics.
 
 This is an integration between Rrepo and persp-topics.
@@ -10,6 +9,15 @@ Persepectives using Persp-topics with repositories tracked by Rrepo.
 There is a new Rrepo-installed-mode command to open a quick-topic and
 create a new Perspective, and there is a grid select of installed repos
 that don't already have topics.
+
+
+** Installation.
+
+Rrepo-pt is available from my =Zelpa= package archive.
+Follow the directions here at [[https://zeniesqis.codeberg.page/zelpa/][ZeniesQis.codeberg.page/zelpa]]
+to add it to your =package-archives-alist=.
+
+Then install as normal using =package-install=, =list-packages= or =use-package=.
 
 To use rrepo-pt put it into your load-path and require it.
 
