@@ -3,10 +3,10 @@
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
-;; Package-Requires: ((emacs "29.1") (grid-select "0.9") (persp-topics "0.1") (rrepo "1.24"))
+;; Package-Requires: ((emacs "29.1") (grid-select "0.9") (persp-topics "0.3") (rrepo "1.24"))
 ;; Keywords: convenience
 ;; URL: https://codeberg.org/ZeniesQis/rrepo-pt.git.el
-;; Version: 0.6
+;; Version: v6
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
